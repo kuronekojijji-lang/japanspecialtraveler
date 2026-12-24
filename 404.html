@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, follow">
+<title>Page not found | Japan Specialty Traveler</title>
+<script>
+/* Repair the known kinds of wrong URL, then fall back to the page below. */
+(function () {
+  var L = 'fr|ko|hi|zh-cn|zh-tw|zh-hk';
+  var P = 'hokkaido|aomori|iwate|miyagi|akita|yamagata|fukushima|ibaraki|tochigi|gunma|saitama|chiba|tokyo|kanagawa|niigata|toyama|ishikawa|fukui|yamanashi|nagano|gifu|shizuoka|aichi|mie|shiga|kyoto|osaka|hyogo|nara|wakayama|tottori|shimane|okayama|hiroshima|yamaguchi|tokushima|kagawa|ehime|kochi|fukuoka|saga|nagasaki|kumamoto|oita|miyazaki|kagoshima|okinawa';
+  var path = location.pathname, m, to = '';
+  /* /zh-hk/zh-hk/guides/x/ -> /zh-hk/guides/x/ and /fr/hi/ -> /hi/ */
+  if ((m = path.match(new RegExp('^(?:/(?:' + L + '))+(/(?:' + L + ')(?:/.*)?)$')))) {
+    to = m[1];
+  } else {
+    m = path.match(new RegExp('^(/(?:' + L + '))?(/.*)$')) || ['', '', path];
+    var lang = m[1] || '', rest = m[2];
+    var pref = rest.match(new RegExp('^/(?:(?:guides|destinations|articles|prefectures)/)?(' + P + ')(?:[-/].*)?$'));
+    window.jstLang = lang.slice(1);
+    window.jstEnglish = lang && rest !== '/' ? rest : '';
+    window.jstPref = pref ? lang + '/prefectures/' + pref[1] + '/' : '';
+  }
+  if (to && to !== path) location.replace(to + location.search + location.hash);
+})();
+</script>
+<style>
+body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;color:#222;background:#faf8f5;line-height:1.6}
+main{max-width:640px;margin:0 auto;padding:3.5rem 1.25rem}
+h1{font-size:1.7rem;margin:0 0 .6rem}
+a{color:#b3261e}
+.go{display:block;background:#fff;border:1px solid #e3ddd4;border-radius:10px;padding:.9rem 1.1rem;margin:.6rem 0;text-decoration:none;font-weight:600}
+.langs{margin-top:2rem;font-size:.95rem}
+.langs a{margin-right:.9rem;white-space:nowrap}
+</style>
+</head>
+<body>
+<main>
+<h1 id="h">Page not found</h1>
+<p id="p">This page does not exist or has moved. Try one of these instead.</p>
+<div id="links">
+<a class="go" id="a-map" href="/explore/">Explore Japan by map</a>
+<a class="go" id="a-home" href="/">Home</a>
+</div>
+<p class="langs"><a href="/">English</a><a href="/fr/">Français</a><a href="/ko/">한국어</a><a href="/zh-cn/">简体中文</a><a href="/zh-tw/">繁體中文</a><a href="/zh-hk/">繁體中文（香港）</a><a href="/hi/">हिन्दी</a></p>
+</main>
+<script>
+(function () {
+  var T = {
+    '': ['Page not found', 'This page does not exist or has moved. Try one of these instead.', 'Explore Japan by map', 'Home', 'Guide to this prefecture', 'Read this page in English'],
+    'fr': ['Page introuvable', 'Cette page n’existe pas ou a été déplacée. Essayez plutôt l’un de ces liens.', 'Explorer le Japon sur la carte', 'Accueil', 'Guide de cette préfecture', 'Lire cette page en anglais'],
+    'ko': ['페이지를 찾을 수 없습니다', '이 페이지는 없거나 주소가 바뀌었습니다. 아래 링크를 이용해 주세요.', '지도로 일본 둘러보기', '홈', '이 지역 가이드', '영어로 이 페이지 보기'],
+    'zh-cn': ['找不到页面', '此页面不存在或已移动，请试试下面的链接。', '在地图上探索日本', '首页', '该地区的旅游指南', '阅读英文版'],
+    'zh-tw': ['找不到頁面', '此頁面不存在或已移動，請試試下面的連結。', '用地圖探索日本', '首頁', '該地區的旅遊指南', '閱讀英文版'],
+    'zh-hk': ['找不到頁面', '此頁面不存在或已移動，請試試以下連結。', '用地圖探索日本', '首頁', '該地區的旅遊指南', '閱讀英文版'],
+    'hi': ['पेज नहीं मिला', 'यह पेज मौजूद नहीं है या हटा दिया गया है। नीचे दिए गए लिंक देखें।', 'नक्शे से जापान देखें', 'होम', 'इस प्रान्त की गाइड', 'यह पेज अंग्रेज़ी में पढ़ें']
+  };
+  var l = window.jstLang || '', t = T[l] || T[''], b = l ? '/' + l : '';
+  function el(i) { return document.getElementById(i); }
+  document.documentElement.lang = l || 'en';
+  document.title = t[0] + ' | Japan Specialty Traveler';
+  el('h').textContent = t[0]; el('p').textContent = t[1];
+  el('a-map').textContent = t[2]; el('a-map').href = b + '/explore/';
+  el('a-home').textContent = t[3]; el('a-home').href = b + '/';
+  function add(href, text) {
+    if (!href || href === location.pathname) return;
+    fetch(href, { method: 'HEAD' }).then(function (r) {
+      if (!r.ok) return;
+      var a = document.createElement('a');
+      a.className = 'go'; a.href = href; a.textContent = text;
+      el('links').insertBefore(a, el('links').firstChild);
+    }).catch(function () {});
+  }
+  add(window.jstPref, t[4]);
+  add(window.jstEnglish, t[5]);
+})();
+</script>
+</body>
+</html>
