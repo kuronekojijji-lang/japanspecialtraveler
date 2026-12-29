@@ -62,38 +62,10 @@ function fmtDur(min) {
   const m = min % 60;
   return h + 'h' + (m ? ' ' + m + 'm' : '');
 }
-function fmtReviews(n) {
-  if (n >= 10000) return Math.round(n / 1000) + 'K reviews';
-  if (n >= 1000) return (n / 1000).toFixed(1) + 'K reviews';
-  return n + ' reviews';
-}
 function fmtTime(totalMin) {
   const h = START_HOUR + Math.floor(totalMin / 60);
   const m = totalMin % 60;
   return String(h).padStart(2,'0') + ':' + String(m).padStart(2,'0');
-}
-
-/* ─── Stars ─────────────────────────────────── */
-function renderStars(rating) {
-  if (!rating) return '';
-  let s = '';
-  for (let i = 1; i <= 5; i++) {
-    if (rating >= i)       s += '★';
-    else if (rating >= i - 0.5) s += '⭑';
-    else                   s += '☆';
-  }
-  return s;
-}
-
-/* ─── Popularity badge ──────────────────────── */
-function popBadge(reviewCount) {
-  if (!reviewCount) return '';
-  let cls, label;
-  if (reviewCount >= 50000) { cls = 'pb-pop-high';  label = '🔥 Very Popular'; }
-  else if (reviewCount >= 20000) { cls = 'pb-pop-med'; label = '⭐ Popular'; }
-  else if (reviewCount >= 5000)  { cls = 'pb-pop-low'; label = '👍 Well-known'; }
-  else                           { cls = 'pb-pop-niche'; label = '💎 Niche'; }
-  return `<span class="pb-pop-badge ${cls}">${label}</span>`;
 }
 
 /* ─── Prefecture centre coordinates (fallback when spot has no lat/lng) ── */
@@ -400,13 +372,6 @@ function renderCard(spot) {
     ? `<span class="pb-info-chip free">🆓 Free entry</span>`
     : `<span class="pb-info-chip paid">💴 ${fmtYenNum(spot.entry_fee)}</span>`;
   const durChip  = `<span class="pb-info-chip">⏱ ~${fmtDur(spot.avg_duration_min || 60)}</span>`;
-  const starsHtml = spot.rating
-    ? `<span class="pb-stars">${renderStars(spot.rating)}</span>
-       <span class="pb-rating-val">${spot.rating}</span>
-       ${spot.review_count ? popBadge(spot.review_count) : ''}`
-    : '';
-  const reviewsLine = spot.review_count
-    ? `<span style="font-size:.68rem;color:#aaa;">${fmtReviews(spot.review_count)}</span>` : '';
 
   return `
 <div class="pb-spot-card ${inPlan ? 'in-plan' : ''}" data-id="${spot.id}">
@@ -422,7 +387,6 @@ function renderCard(spot) {
       <span class="pb-card-location">📍 ${spot.location}</span>
     </div>
     <h3 class="pb-card-name">${spot.name}</h3>
-    <div class="pb-stars-row">${starsHtml}${reviewsLine}</div>
     <div class="pb-card-info">${feeChip}${durChip}</div>
     <p class="pb-card-desc">${spot.desc || ''}</p>
     <button class="pb-add-btn ${inPlan ? 'remove' : 'add'}" onclick="togglePlan('${spot.id}')">
@@ -795,7 +759,6 @@ document.getElementById('pb-generate-btn').addEventListener('click', function() 
                     <span>📍 ${spotLocation(spot)}</span>
                     <span>⏱ ~${fmtDur(spot.avg_duration_min || 60)}</span>
                     <span>💴 ${fmtYen(spot.entry_fee)}</span>
-                    ${spot.rating ? `<span><span class="pb-tl-stars">${renderStars(spot.rating)}</span> ${spot.rating}</span>` : ''}
                   </div>
                 </div>
               </div>
